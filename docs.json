@@ -16,6 +16,12 @@
           "index",
           "quickstart"
         ]
+      },
+      {
+        "group": "Components",
+        "pages": [
+          "components/button"
+        ]
       }
     ],
     "global": {
