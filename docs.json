@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "palm",
+  "theme": "luma",
   "name": "Copernicus DS",
   "colors": {
     "primary": "#FF1A6E",
