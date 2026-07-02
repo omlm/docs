@@ -81,8 +81,8 @@
     }
   },
   "logo": {
-    "light": "/images/mmsport.svg",
-    "dark": "/images/mmsport.svg"
+    "light": "/images/cop-light.svg",
+    "dark": "/images/cop-dark.svg"
   },
   "navbar": {
     "links": [
