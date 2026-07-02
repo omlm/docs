@@ -20,7 +20,8 @@
       {
         "group": "Components",
         "pages": [
-          "components/button"
+          "components/button",
+          "components/chip"
         ]
       }
     ],
