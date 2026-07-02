@@ -21,15 +21,19 @@ icon: "hand-pointer"
 
 Primær handlingskontroll. Brukes for handlinger brukeren utfører (send inn, fortsett, avvis).
 For navigasjon som endrer URL, bruk `Link` i stedet. Komponenten har **90 varianter** i Figma,
-bygget fra 5 egenskaper.
+bygget fra 4 variant-egenskaper (Type × Size × State × Tone), pluss to uavhengige
+boolske ikon-egenskaper som ikke multipliserer variant-antallet.
 
 ## Anatomi
 
 ```
-Button (COMPONENT) — horizontal auto-layout, gap: 4px [fixed-height]
+Button (COMPONENT) — horizontal auto-layout, gap: var(--button-gap)=4px [fixed-height]
+├── Left Icon (INSTANCE) — vises når Show Left Icon = Yes
+│   └── Icon / <navn> (INSTANCE)
+│       └── Vector (VECTOR)
 ├── Label (TEXT)
-└── Icon (INSTANCE) — vises når has Leading/Trailing Icon = Yes
-    └── Icon / Bolt (INSTANCE)
+└── Right Icon (INSTANCE) — vises når Show Right Icon = Yes
+    └── Icon / <navn> (INSTANCE)
         └── Vector (VECTOR)
 ```
 
@@ -39,18 +43,24 @@ Button (COMPONENT) — horizontal auto-layout, gap: 4px [fixed-height]
 
 | Property | Values | Default | Notes |
 |----------|--------|---------|-------|
-| **Type** | Primary, Secondary | Primary | Endrer visuell behandling |
-| **Size** | Large, Medium, Small | Large | Large=48px, Medium=32px, Small=24px |
-| **State** | Default, Hover, Active, Focus, Disabled | Default | Interaksjonstilstand (ikke en prop i kode) |
-| **has Trailing Icon** | No, Yes | No | Ikon etter etiketten |
-| **has Leading Icon** | No, Yes | No | Ikon før etiketten |
-| **Label** | string | "Label" | Tekstinnhold |
+| **Type** (Variant) | Primary, Secondary, Tertiary | Primary | Endrer visuell behandling |
+| **Size** (Variant) | Large, Medium, Small | Large | Large=48px, Medium=32px, Small=24px |
+| **State** (Variant) | Default, Hover, Active, Focus, Disabled | Default | Interaksjonstilstand (ikke en prop i kode) |
+| **Tone** (Variant) | Neutral, Danger | Neutral | Overstyrer Type-fargen for destruktive handlinger, uavhengig av Type |
+| **Show Left Icon** (Boolean) | No, Yes | No | Ikon før etiketten |
+| **Show Right Icon** (Boolean) | No, Yes | No | Ikon etter etiketten |
+| **Label** (Text) | string | "Label" | Tekstinnhold |
 
-2 (Type) × 3 (Size) × 5 (State) × 3 (icon-kombinasjoner: ingen / trailing / leading) = 90 varianter.
+3 (Type) × 3 (Size) × 5 (State) × 2 (Tone) = 90 varianter. Show Left/Right Icon er
+uavhengige boolske egenskaper på hver variant (kan begge være `true` samtidig) — de er
+ikke en egen variant-akse, og påvirker derfor ikke variant-antallet.
 
-### Fargematrise — bestemt av Type × State
+### Fargematrise — bestemt av Type × State × Tone
 
-Bakgrunns- og tekstfarge avhenger **kun** av `Type` og `State` (identisk på tvers av størrelse og ikon-flagg).
+Bakgrunns- og tekstfarge avhenger **kun** av `Type`, `State` og `Tone` (identisk på tvers
+av størrelse og ikon-flagg).
+
+#### Tone = Neutral
 
 | Type | State | Background | Text/Icon |
 |------|-------|-----------|-----------|
@@ -62,9 +72,29 @@ Bakgrunns- og tekstfarge avhenger **kun** av `Type` og `State` (identisk på tve
 | Secondary | Hover | `#CBCBD0` | `#000000` |
 | Secondary | Active | `#AFB0B7` | `#000000` |
 | Secondary | Disabled | `#E4E5E7` | `#AFB0B7` |
+| Tertiary | Default / Focus | `rgba(255,255,255,0.01)` (transparent), border `#000000` | `#000000` |
+| Tertiary | Hover | `rgba(0,0,0,0.1)` | `#000000` |
+| Tertiary | Active | `rgba(0,0,0,0.2)` | `#000000` |
+| Tertiary | Disabled | `rgba(255,255,255,0.01)`, border `#7A7C87` | `#7A7C87` |
+
+#### Tone = Danger
+
+| Type | State | Background | Text/Icon |
+|------|-------|-----------|-----------|
+| Primary | Default / Focus | `#BE4040` | `#FFFFFF` |
+| Primary | Hover / Active | `#993333` | `#FFFFFF` |
+| Primary | Disabled | `#FFB4D0` (faller tilbake til nøytral disabled-token) | `#FF81AF` |
+| Secondary | Default / Focus | `#E5B3B3` | `#722727` |
+| Secondary | Hover / Active | `#D88D8D` | `#722727` |
+| Secondary | Disabled | `#E4E5E7` (faller tilbake til nøytral disabled-token) | `#AFB0B7` |
+| Tertiary | Default / Focus / Hover / Active | transparent (som Neutral) | `#722727`, border `#722727` |
+| Tertiary | Disabled | transparent (som Neutral) | `#7A7C87`, border `#7A7C87` |
 
 <Note>
   Focus deler bakgrunn med Default; tilstanden vises via en focus-ring (se kode: `outline` på `:focus-visible`).
+  For `Tone=Danger` er Disabled bevisst identisk med `Tone=Neutral` sin disabled-farge (samme
+  disabled-tokens brukes uansett tone) — se `.danger.primary:disabled` / `.danger.secondary:disabled`
+  i `Button.module.css`.
 </Note>
 
 ## Tokens
@@ -99,7 +129,7 @@ Bakgrunns- og tekstfarge avhenger **kun** av `Type` og `State` (identisk på tve
 
 | File | Role | Variants |
 |------|------|----------|
-| `src/components/Button/Button.tsx` | Komponent + eksporterte typer | 2 |
+| `src/components/Button/Button.tsx` | Komponent + eksporterte typer | 3 |
 | `src/components/Button/Button.module.css` | CSS Modules (token-bundet via `var()`) | — |
 | `src/components/Button/Button.stories.tsx` | Storybook stories + argTypes | — |
 | `src/components/Icon/index.ts` | Ikon-wrapper (lucide-react): `ArrowRight`, `DynamicIcon`, `IconName` | — |
@@ -116,6 +146,7 @@ import { Button, type ButtonProps } from "src/components";
 const variantClass: Record<ButtonVariant, string> = {
   primary: styles.primary,
   secondary: styles.secondary,
+  tertiary: styles.tertiary,
 };
 
 const sizeClass: Record<ButtonSize, string> = {
@@ -129,8 +160,9 @@ const sizeClass: Record<ButtonSize, string> = {
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `variant` | `"primary" \| "secondary"` | `"primary"` | Visuell stil. Bruk kun én primary-handling per visning. |
+| `variant` | `"primary" \| "secondary" \| "tertiary"` | `"primary"` | Visuell stil. Bruk kun én primary-handling per visning. |
 | `size` | `"small" \| "medium" \| "large"` | `"large"` | Knappestørrelse (large=48px, medium=32px, small=24px). |
+| `tone` | `"neutral" \| "danger"` | `"neutral"` | `"danger"` farger knappen rødt for destruktive handlinger, uavhengig av `variant`. |
 | `trailingIcon` | `boolean \| ReactNode` | `false` | Vis trailing-ikon. `true` = standard pil (`ArrowRight`), eller send et eget element. |
 | `trailingIconName` | `IconName` | — | Velg trailing-ikon fra hele Lucide-settet via navn (overstyrer pilen). |
 | `leadingIcon` | `boolean \| ReactNode` | `false` | Vis leading-ikon (før etiketten). `true` = standard pil, eller send et eget element. |
@@ -148,8 +180,17 @@ const sizeClass: Record<ButtonSize, string> = {
 // Secondary
 <Button variant="secondary">Label</Button>
 
+// Tertiary
+<Button variant="tertiary">Label</Button>
+
+// Destruktiv handling (tone overstyrer variant-fargen)
+<Button tone="danger">Slett</Button>
+
 // Med trailing-pil
 <Button trailingIcon>Neste</Button>
+
+// Med leading-pil
+<Button leadingIcon>Tilbake</Button>
 
 // Bytt ut ikonet (Lucide)
 <Button trailingIconName="heart">Lik</Button>
@@ -174,9 +215,10 @@ const sizeClass: Record<ButtonSize, string> = {
 
 | Aspekt | Figma | Kode | Status |
 |--------|-------|------|--------|
-| Type → `variant` | Primary, Secondary | `primary`, `secondary` | ✅ Samsvarer |
+| Type → `variant` | Primary, Secondary, Tertiary | `primary`, `secondary`, `tertiary` | ✅ Samsvarer |
 | Size → `size` | Large, Medium, Small | `large`, `medium`, `small` | ✅ Samsvarer |
 | State | Default/Hover/Active/Focus/Disabled | CSS-pseudoklasser (`:hover`, `:active`, `:focus-visible`, `:disabled`) | ✅ Dekket (ikke prop) |
-| has Trailing Icon → `trailingIcon` | No/Yes | `boolean \| ReactNode` | ✅ Samsvarer |
-| has Leading Icon → `leadingIcon` | No/Yes | `boolean \| ReactNode` | ✅ Samsvarer |
+| Tone → `tone` | Neutral, Danger | `neutral`, `danger` | ✅ Samsvarer |
+| Show Right Icon → `trailingIcon` | No/Yes | `boolean \| ReactNode` | ✅ Samsvarer |
+| Show Left Icon → `leadingIcon` | No/Yes | `boolean \| ReactNode` | ✅ Samsvarer |
 | Gap | `button/gap` → `spacing/4` = 4px | `--button-gap` → `--spacing-4` = 4px | ✅ Samsvarer (4px begge, navngitt variabel) |
