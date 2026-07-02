@@ -18,6 +18,14 @@
         ]
       },
       {
+        "group": "Foundations",
+        "pages": [
+          "foundations/design-principles",
+          "foundations/design-tokens",
+          "foundations/tooling"
+        ]
+      },
+      {
         "group": "Components",
         "pages": [
           "components/button",
