@@ -1,13 +1,16 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "theme": "palm",
+  "name": "Copernicus DS",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#FF1A6E",
+    "light": "#FF1A6E",
+    "dark": "#FF1A6E"
   },
-  "favicon": "/favicon.svg",
+  "favicon": {
+    "light": "/images/mmsport.svg",
+    "dark": "/images/mmsport.svg"
+  },
   "navigation": {
     "pages": [
       {
@@ -49,14 +52,14 @@
     }
   },
   "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "light": "/images/mmsport.svg",
+    "dark": "/images/mmsport.svg"
   },
   "navbar": {
     "links": [
       {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
+        "href": "mailto:olemarius@mentalmomentum.no",
+        "label": "Call me"
       }
     ],
     "primary": {
@@ -83,5 +86,11 @@
       "github": "https://github.com/mintlify",
       "linkedin": "https://linkedin.com/company/mintlify"
     }
+  },
+  "icons": {
+    "library": "lucide"
+  },
+  "fonts": {
+    "family": "Nunito"
   }
 }
